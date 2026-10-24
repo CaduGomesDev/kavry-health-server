@@ -1,2 +1,12 @@
-esp32/monitor/config.h
-vps/mosquitto/config/passwd
+# Segredos
+vps/.env
+agent/config.json
+
+# Dados e dependencias
+vps/dashboard/data/
+node_modules/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db

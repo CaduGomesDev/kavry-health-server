@@ -1,13 +1,39 @@
 services:
-  mosquitto:
-    image: eclipse-mosquitto:2
-    container_name: mosquitto
+  dashboard:
+    build:
+      context: ..
+      dockerfile: vps/dashboard/Dockerfile
+    container_name: dashboard
     restart: always
-    ports:
-      - "1883:1883"
+    environment:
+      DASHBOARD_USER: ${DASHBOARD_USER:-}
+      DASHBOARD_PASS: ${DASHBOARD_PASS:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      OFFLINE_SEG: ${OFFLINE_SEG:-40}
+      LIMITE_CPU: ${LIMITE_CPU:-90}
+      LIMITE_RAM: ${LIMITE_RAM:-90}
+      LIMITE_DISCO: ${LIMITE_DISCO:-90}
+      LIMITE_AMOSTRAS: ${LIMITE_AMOSTRAS:-3}
+      RETENCAO_DIAS: ${RETENCAO_DIAS:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
     volumes:
-      - ./mosquitto/config:/mosquitto/config
-      - mosquitto-data:/mosquitto/data
+      - health_data:/data # banco SQLite (agentes, metricas, incidentes)
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+      - proxy_edge
 
 volumes:
-  mosquitto-data:
+  health_data:
+
+networks:
+  proxy_edge:
+    external: true

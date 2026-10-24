@@ -1,0 +1,17 @@
+{
+  "name": "health-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agente do Health Server Monitor: envia metricas por HTTPS REST",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agent.js run",
+    "test": "node --test test/agent.test.js test/e2e.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "systeminformation": "^5.27.0"
+  }
+}

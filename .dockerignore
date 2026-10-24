@@ -1,0 +1,7 @@
+.git
+**/node_modules
+docs
+vps/dashboard/test
+vps/dashboard/data
+agent/test
+*.log
