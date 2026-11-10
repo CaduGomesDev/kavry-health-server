@@ -228,6 +228,11 @@ function criarApp({ servico, incidentes, telegram, config, publicDir, log = cons
   });
 
   app.get('/api/incidentes', (req, res) => {
+    const horas = Number(req.query.horas);
+    if (Number.isFinite(horas) && horas > 0) {
+      const desde = Date.now() - Math.min(horas, 720) * 3600 * 1000;
+      return res.json({ agora: Date.now(), desde, incidentes: incidentes.desde(desde) });
+    }
     res.json({ incidentes: incidentes.recentesTodos(100) });
   });
 

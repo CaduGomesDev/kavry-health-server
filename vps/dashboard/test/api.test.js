@@ -226,6 +226,22 @@ test('queda: avisa no Telegram, abre incidente; volta: avisa e fecha', async (t)
   assert.strictEqual(s.incidentes.recentes(ag.id)[0].tipo, 'offline');
 });
 
+test('/api/incidentes?horas= devolve incidentes da janela com o nome do servidor', async (t) => {
+  const s = await montar(); t.after(s.fechar);
+  const ag = await s.novoAgente({ nome: 'Srv Log' });
+  const agora = Date.now();
+  s.incidentes.abrir({ agenteId: ag.id, tipo: 'offline', inicio: agora - 3_600_000 });
+  const velho = s.incidentes.abrir({ agenteId: ag.id, tipo: 'cpu', inicio: agora - 200 * 3_600_000 });
+  s.incidentes.fechar(velho, agora - 199 * 3_600_000, 95);
+
+  const r = await s.req('GET', '/api/incidentes?horas=72', { basicAuth: true });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.dados.incidentes.length, 1);
+  assert.strictEqual(r.dados.incidentes[0].nome, 'Srv Log');
+  assert.strictEqual(r.dados.incidentes[0].tipo, 'offline');
+  assert.ok(r.dados.desde < agora - 71 * 3_600_000);
+});
+
 test('alerta de CPU alto com limite configurado por servidor', async (t) => {
   const s = await montar(); t.after(s.fechar);
   const ag = await s.novoAgente({ nome: 'Srv CPU' });
