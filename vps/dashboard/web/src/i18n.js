@@ -48,7 +48,7 @@ const D = {
   overviewSub: ['Real-time health of every monitored system.', 'Saúde em tempo real de todos os sistemas monitorados.'],
   serversSub: ['Every agent reporting to this dashboard.', 'Todos os agentes que reportam a este painel.'],
   adminNeeded: ['Editing needs DASHBOARD_USER / DASHBOARD_PASS on the server.', 'Editar exige DASHBOARD_USER / DASHBOARD_PASS no servidor.'],
-  samples: ['Samples', 'Amostras'], offlineAfter: ['Offline after (s)', 'Offline após (s)'], rx: ['Download', 'Download'], tx: ['Upload', 'Upload'],
+  samples: ['Samples', 'Amostras'], offlineAfter: ['Offline after', 'Offline após'], rx: ['Download', 'Download'], tx: ['Upload', 'Upload'],
   backOnline: ['back online', 'voltou'], notResponding: ['not responding', 'não responde'], high: ['high', 'alto'], normal: ['back to normal', 'normalizado'],
   testTitle: ['Kavry Monitor test', 'Teste do Kavry Monitor'], testBody: ['Notifications are working.', 'As notificações estão funcionando.'],
   stopped: ['Server stopped responding', 'Servidor parou de responder'], isBack: ['Server is back online', 'Servidor voltou a ficar online'],

@@ -4,7 +4,7 @@ import { useFleet } from '../store.js';
 import { useIncidentes, useTick } from '../hooks.js';
 import { useT } from '../i18n.js';
 import { usePrefs } from '../prefs.js';
-import { PageHeader, Panel, Stat, Empty, Badge, Segmented, Select, StatusDot } from '../components/ui.jsx';
+import { PageHeader, Panel, Stat, Empty, Badge, Segmented, Select, StatusDot, Skeleton } from '../components/ui.jsx';
 import { tempo, dataLonga, tipoMaquina } from '../format.js';
 
 const HORAS = { '24h': 24, '72h': 72, '7d': 168, '30d': 720 };
@@ -78,7 +78,7 @@ export default function Incidents() {
               })}</tbody>
             </table>
           </div>
-        ) : <Empty icon={CircleCheck}>{carregado ? t('noIncidents') : t('noData')}</Empty>}
+        ) : carregado ? <Empty icon={CircleCheck}>{t('noIncidents')}</Empty> : <Skeleton variant="rows" n={4} />}
       </Panel>
     </>
   );

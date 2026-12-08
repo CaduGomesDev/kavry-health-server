@@ -103,7 +103,7 @@ export function ServerTable({ pcs }) {
             const sv = pc.servicos;
             return (
               <tr key={pc.id} className={cx(!pc.online && 'is-off')} tabIndex={0} onClick={() => abrir(pc)} onKeyDown={(e) => e.key === 'Enter' && abrir(pc)}>
-                <td><div className="bt-name"><StatusDot online={pc.online} /><b title={pc.host || ''}>{pc.nome}</b></div><IncidentBadges pc={pc} /></td>
+                <td><div className="bt-name"><StatusDot online={pc.online} /><b title={pc.host || ''}>{pc.nome}</b></div></td>
                 <PctCell v={pc.cpu} /><PctCell v={pc.ram} /><PctCell v={pc.disco} />
                 <td>{pc.containers && <span className="bt-dot"><StatusDot online={pc.containers.rodando === pc.containers.total} />{pc.containers.rodando}/{pc.containers.total}</span>}</td>
                 <td className="mono">{kbs(rede(pc))}</td>

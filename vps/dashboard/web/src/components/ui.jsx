@@ -97,3 +97,28 @@ export function Switch({ checked, onChange, disabled, label }) {
     </label>
   );
 }
+
+// Esqueleto de carregamento no formato do conteudo.
+export function Skeleton({ variant = 'rows', n = 4, altura = 220 }) {
+  if (variant === 'chart') {
+    return (
+      <div className="sk sk-chart" style={{ height: altura }} aria-hidden="true">
+        {[64, 40, 72, 52, 80, 46, 68, 58, 76, 50, 62, 70].map((h, i) => <i key={i} style={{ height: h + '%' }} />)}
+      </div>
+    );
+  }
+  if (variant === 'cards') {
+    return (
+      <div className="card-grid" aria-hidden="true">
+        {Array.from({ length: n }, (_, i) => (
+          <div key={i} className="sk sk-card"><i className="sk-title" />{[1, 2, 3, 4, 5].map((k) => <span key={k}><i /><i /></span>)}</div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="sk sk-rows" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => <span key={i}><i className="sk-dot" /><i /><i /><i /><i /></span>)}
+    </div>
+  );
+}

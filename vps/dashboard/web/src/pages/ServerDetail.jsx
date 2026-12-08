@@ -4,26 +4,31 @@ import { useFleet, agoraServidor, ambienteDe, definirAmbiente } from '../store.j
 import { useT } from '../i18n.js';
 import { usePrefs } from '../prefs.js';
 import { useSeries, useStatus, useTick } from '../hooks.js';
-import { PageHeader, Panel, Stat, Empty, StatusDot, Badge, CopyButton, Meter, cx } from '../components/ui.jsx';
+import { PageHeader, Panel, Stat, Empty, StatusDot, Badge, CopyButton, Meter, Segmented, Skeleton, cx } from '../components/ui.jsx';
 import { MetricArea } from '../components/charts.jsx';
 import { IncidentBadges } from '../components/servers.jsx';
 import { PeriodSelect } from '../filters.jsx';
-import { PERIODOS, pct, taxa, tempo, tamanho, dataLonga, ehWorkstation } from '../format.js';
+import { PERIODOS, nivel, pct, taxa, tempo, tamanho, dataLonga, ehWorkstation } from '../format.js';
 
 function Rows({ rows }) {
   return <dl className="kv">{rows.filter(Boolean).map(([k, v, warn]) => <div key={k} className={cx(warn && 'is-warn')}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
 
+const OPC_AMOSTRAS = [1, 3, 5, 10];
+const OPC_OFFLINE = [20, 40, 60, 120, 300];
+const fmtSeg = (v) => (v >= 60 ? v / 60 + 'min' : v + 's');
+const comAtual = (l, v) => (v != null && !l.includes(Number(v)) ? [...l, Number(v)].sort((a, b) => a - b) : l);
+
 function Limites({ id, limites }) {
   const t = useT();
   const [v, setV] = useState(limites);
   const [msg, setMsg] = useState('');
-  const campos = [['cpu', 'CPU %'], ['ram', t('memory') + ' %'], ['disco', t('disk') + ' %'], ['amostras', t('samples')], ['offline_seg', t('offlineAfter')]];
+  const set = (k, x) => { setV({ ...v, [k]: Number(x) }); setMsg(''); };
   async function salvar(e) {
     e.preventDefault(); setMsg('');
     try {
-      const body = Object.fromEntries(campos.map(([k]) => [k, Number(v[k])]));
-      const r = await fetch(`/api/admin/agentes/${encodeURIComponent(id)}/limites`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const body = Object.fromEntries(['cpu', 'ram', 'disco', 'amostras', 'offline_seg'].map((k) => [k, Number(v[k])]));
+      const r = await fetch('/api/admin/agentes/' + encodeURIComponent(id) + '/limites', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
       if (r.ok) { setV(d.limites); setMsg(t('saved')); }
       else setMsg(d.erro === 'admin_desativado' ? t('adminNeeded') : d.mensagem || t('genFail'));
@@ -31,9 +36,21 @@ function Limites({ id, limites }) {
   }
   return (
     <form className="limits" onSubmit={salvar}>
-      {campos.map(([k, l]) => (
-        <label key={k}><span>{l}</span><input className="input mono" type="number" min="1" value={v?.[k] ?? ''} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></label>
+      {[['cpu', 'CPU'], ['ram', t('memory')], ['disco', t('disk')]].map(([k, l]) => (
+        <label key={k} className="lim-slider">
+          <span className="lim-top"><span>{l}</span><b className={'mono lv-txt-' + nivel(v[k])}>{v[k]}%</b></span>
+          <input type="range" min="1" max="100" step="1" value={v[k] ?? 90} onChange={(e) => set(k, e.target.value)}
+            style={{ '--p': (v[k] ?? 90) + '%' }} aria-label={l} />
+        </label>
       ))}
+      <div className="lim-opt"><span>{t('samples')}</span>
+        <Segmented size="sm" label={t('samples')} value={Number(v.amostras)} onChange={(x) => set('amostras', x)}
+          options={comAtual(OPC_AMOSTRAS, v.amostras).map((n) => ({ value: n, label: String(n) }))} />
+      </div>
+      <div className="lim-opt"><span>{t('offlineAfter')}</span>
+        <Segmented size="sm" label={t('offlineAfter')} value={Number(v.offline_seg)} onChange={(x) => set('offline_seg', x)}
+          options={comAtual(OPC_OFFLINE, v.offline_seg).map((n) => ({ value: n, label: fmtSeg(n) }))} />
+      </div>
       <div className="limits-foot"><button className="btn btn-sm">{t('save')}</button><span className="dim sm">{msg}</span></div>
     </form>
   );
@@ -65,7 +82,7 @@ export default function ServerDetail({ id }) {
   const janela = PERIODOS[periodo].ms;
   const d = { ...(st || {}), ...(pc || {}) };
 
-  if (!d.id) return <><a className="back" href="#/servers"><ArrowLeft size={14} />{t('back')}</a><Empty icon={Server}>{erro ? t('notFound') : t('noData')}</Empty></>;
+  if (!d.id) return <><a className="back" href="#/servers"><ArrowLeft size={14} />{t('back')}</a>{erro ? <Empty icon={Server}>{t('notFound')}</Empty> : <Skeleton variant="rows" n={5} />}</>;
 
   const s = Math.max(0, Math.floor((agoraServidor() - d.ultimoSinal) / 1000));
   const hw = d.hw || {};
@@ -135,7 +152,7 @@ export default function ServerDetail({ id }) {
           </ul>
         </Panel>
         <Panel title={<><Gauge size={14} /> {t('limits')}</>}>
-          {st?.limites ? <Limites key={id} id={id} limites={st.limites} /> : <Empty>{t('noData')}</Empty>}
+          {st?.limites ? <Limites key={id} id={id} limites={st.limites} /> : <Skeleton variant="rows" n={3} />}
         </Panel>
       </div>
 

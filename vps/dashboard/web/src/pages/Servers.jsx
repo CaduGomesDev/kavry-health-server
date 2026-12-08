@@ -4,14 +4,14 @@ import { useFleet } from '../store.js';
 import { useT } from '../i18n.js';
 import { usePrefs, setPrefs } from '../prefs.js';
 import { useTick } from '../hooks.js';
-import { Empty, Segmented, Select } from '../components/ui.jsx';
+import { Empty, Segmented, Select, Skeleton } from '../components/ui.jsx';
 import { ServerCard, ServerTable } from '../components/servers.jsx';
 import { filtrar } from '../filters.jsx';
 
 export default function Servers({ f, setF }) {
   const t = useT();
   const { vista: view, ambientes = {} } = usePrefs();
-  const { pcs } = useFleet();
+  const { pcs, atualizado } = useFleet();
   const [filtro, setFiltro] = useState('');
   const [opcoes, setOpcoes] = useState(false);
   useTick();
@@ -46,7 +46,8 @@ export default function Servers({ f, setF }) {
             options={[{ value: 'all', label: t('env') + ': ' + t('all') }, ...envs.map((e) => ({ value: e, label: e })), { value: '__none', label: t('envNone') }]} />
         </div>
       )}
-      {!lista.length ? <Empty icon={Server}>{todos.length ? t('noMatch') : t('noSystems')}</Empty>
+      {!atualizado && !todos.length ? <Skeleton variant={view === 'table' ? 'rows' : 'cards'} n={4} />
+        : !lista.length ? <Empty icon={Server}>{todos.length ? t('noMatch') : t('noSystems')}</Empty>
         : view === 'table' ? <ServerTable pcs={lista} />
         : <div className="card-grid">{lista.map((pc) => <ServerCard key={pc.id} pc={pc} />)}</div>}
     </section>

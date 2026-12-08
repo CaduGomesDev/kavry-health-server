@@ -68,8 +68,6 @@ function iniciarSSE() {
 let iniciado = false;
 export function iniciar() { if (!iniciado) { iniciado = true; iniciarSSE(); } }
 
-export function setTelegram(v) { st = { ...st, telegram: v }; }
-
 // ---------- notificacoes do navegador ----------
 function bip() {
   try {
@@ -84,7 +82,7 @@ export function notificar(titulo, corpo, forcar) {
   if (!forcar && !p.nf) return;
   if (p.nfSom) bip();
   if ('Notification' in window && Notification.permission === 'granted') {
-    try { new Notification(titulo, { body: corpo, icon: '/icons/icon-192.png?v=4', tag: titulo + corpo }); } catch { /* ignore */ }
+    try { new Notification(titulo, { body: corpo, icon: '/icons/icon-192.png?v=5', tag: titulo + corpo }); } catch { /* ignore */ }
   }
 }
 function avisar(antigo, novo) {
