@@ -512,14 +512,10 @@ button.stat:hover { border-color: var(--border-2); background: var(--panel-2); }
 .topbar, .btn-outline, .filter-in, .bt-wrap, .topbar .search, .bt th button { border-radius: 4px; }
 .seg button { border-radius: 3px; }
 
-/* logo antigo: icone de terminal numa caixa verde com brilho */
-.brand-icon {
-  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px;
-  color: #6ee7b7; background: rgba(52, 211, 153, .12); border: 1px solid rgba(52, 211, 153, .35);
-  box-shadow: 0 0 14px rgba(52, 211, 153, .25), inset 0 0 10px rgba(52, 211, 153, .08);
-}
+/* logo: somente o K verde com brilho neon */
+.brand-icon { display: grid; place-items: center; flex-shrink: 0; color: #34d399; filter: drop-shadow(0 0 2px rgba(52, 211, 153, .55)); }
 .brand-icon svg { display: block; }
-[data-theme='light'] .brand-icon { color: #059669; background: rgba(5, 150, 105, .08); border-color: rgba(5, 150, 105, .35); box-shadow: 0 0 12px rgba(5, 150, 105, .15); }
+[data-theme='light'] .brand-icon { color: #059669; filter: drop-shadow(0 0 4px rgba(5, 150, 105, .35)); }
 .topbar .brand { gap: 12px; }
 
 /* limites de alerta: sliders + opcoes */

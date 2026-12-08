@@ -1,4 +1,4 @@
-import { SquareTerminal, Search, Sun, Moon, Terminal, Languages, Settings, Siren, Plus } from 'lucide-react';
+import { Search, Sun, Moon, Terminal, Languages, Settings, Siren, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { usePrefs, setPrefs, temaEfetivo } from '../prefs.js';
 import { useFleet } from '../store.js';
@@ -25,7 +25,7 @@ export function Topbar({ busca, setBusca, rota }) {
   return (
     <header className="topbar">
       <a href="#/" className="brand" aria-label="Kavry Monitor">
-        <span className="brand-icon"><SquareTerminal size={22} strokeWidth={1.5} /></span>
+        <span className="brand-icon"><svg viewBox="0 0 307 320" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M0 0h122L0 122zM162 0h145L162 145H17zM17 172h145l145 148H162zM0 195l122 125H0z"/></svg></span>
         <span className="brand-txt"><b>Kavry</b> Monitor</span>
       </a>
       <label className="search">
