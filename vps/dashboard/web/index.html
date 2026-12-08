@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0c">
+<title>Kavry Monitor</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=4">
+<link rel="manifest" href="/manifest.json?v=4">
+<script>
+  // Aplica o tema antes do React para nao piscar.
+  try {
+    var p = JSON.parse(localStorage.getItem('kravy-prefs') || '{}');
+    var t = p.tema || 'dark';
+    if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+  } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
