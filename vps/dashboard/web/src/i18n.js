@@ -52,6 +52,10 @@ const D = {
   backOnline: ['back online', 'voltou'], notResponding: ['not responding', 'não responde'], high: ['high', 'alto'], normal: ['back to normal', 'normalizado'],
   testTitle: ['Kavry Monitor test', 'Teste do Kavry Monitor'], testBody: ['Notifications are working.', 'As notificações estão funcionando.'],
   stopped: ['Server stopped responding', 'Servidor parou de responder'], isBack: ['Server is back online', 'Servidor voltou a ficar online'],
+  del: ['Delete server', 'Excluir servidor'], delTitle: ['Delete', 'Excluir'], cancel: ['Cancel', 'Cancelar'], deleting: ['Deleting…', 'Excluindo…'],
+  delHint: ['Metrics, incidents and limits of this server will be deleted. This cannot be undone.', 'As métricas, os incidentes e os limites deste servidor serão apagados. Não dá para desfazer.'],
+  delAgent: ['The agent stays installed on the machine but can no longer report. To bring it back, generate a new command in Add system.', 'O agente continua instalado na máquina, mas não consegue mais enviar dados. Para voltar a monitorar, gere um novo comando em Adicionar sistema.'],
+  delFail: ['Could not delete the server', 'Não foi possível excluir o servidor'],
   threads: ['threads', 'threads'], of: ['of', 'de'], shortcuts: ['to search', 'para buscar'],
 };
 

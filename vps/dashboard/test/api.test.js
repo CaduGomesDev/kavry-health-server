@@ -119,6 +119,39 @@ test('revogacao bloqueia o agente na hora', async (t) => {
   assert.strictEqual((await s.req('GET', '/api/pcs', { basicAuth: true })).dados.pcs.length, 0);
 });
 
+test('excluir apaga o servidor e o historico dele, sem afetar os outros', async (t) => {
+  const s = await montar(); t.after(s.fechar);
+  const a = await s.novoAgente({ machine_id: 'a'.repeat(64) });
+  const b = await s.novoAgente({ machine_id: 'b'.repeat(64) });
+  for (const ag of [a, b]) await s.req('POST', '/api/agents/metrics', { token: ag.token, corpo: amostra() });
+  s.servico.flush();
+  s.relogio.t += 60_000;
+  s.servico.avaliarTodos(); // abre incidente de queda nos dois
+  await s.req('POST', '/api/agents/metrics', { token: a.token, corpo: amostra({ ts: s.relogio.t }) }); // fica na fila
+  const emVoo = s.servico.obter(a.id);
+
+  const url = `/api/admin/agentes/${a.id}`;
+  assert.strictEqual((await s.req('DELETE', url, { corpo: {} })).status, 401);
+  assert.strictEqual((await s.req('DELETE', url, { basicAuth: true, corpo: {}, headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+  assert.strictEqual((await s.req('DELETE', url, { basicAuth: true, corpo: {} })).status, 200);
+  assert.deepStrictEqual(s.eventos.at(-1), { removido: a.id });
+
+  // envio que ja tinha sido autenticado nao ressuscita o servidor
+  assert.throws(() => s.servico.receberMetricas(emVoo, { cpu: 99 }), { codigo: 'token_revogado' });
+  s.servico.flush();
+  const total = (tabela, col, id) => s.db.prepare(`SELECT COUNT(*) AS n FROM ${tabela} WHERE ${col} = ?`).get(id).n;
+  for (const [tabela, col] of [['agentes', 'id'], ['metricas', 'agente_id'], ['incidentes', 'agente_id'], ['provisionamentos', 'agente_id']]) {
+    assert.strictEqual(total(tabela, col, a.id), 0, tabela);
+    assert.ok(total(tabela, col, b.id) > 0, tabela);
+  }
+  assert.deepStrictEqual((await s.req('GET', '/api/pcs', { basicAuth: true })).dados.pcs.map((p) => p.id), [b.id]);
+  assert.strictEqual((await s.req('POST', '/api/agents/metrics', { token: a.token, corpo: amostra() })).dados.erro, 'token_invalido');
+  assert.strictEqual((await s.req('DELETE', url, { basicAuth: true, corpo: {} })).status, 404);
+
+  // a mesma maquina pode ser cadastrada de novo, como servidor novo
+  assert.notStrictEqual((await s.novoAgente({ machine_id: 'a'.repeat(64) })).id, a.id);
+});
+
 test('rotacao: token novo funciona, o antigo so durante a carencia', async (t) => {
   const s = await montar(); t.after(s.fechar);
   const ag = await s.novoAgente();

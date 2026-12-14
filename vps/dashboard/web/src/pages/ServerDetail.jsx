@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { ArrowLeft, Cpu, MemoryStick, HardDrive, Network, Clock, Server, AlertTriangle, Container, Cog, Gauge, Layers } from 'lucide-react';
-import { useFleet, agoraServidor, ambienteDe, definirAmbiente } from '../store.js';
+import { useRef, useState } from 'react';
+import { ArrowLeft, Cpu, MemoryStick, HardDrive, Network, Clock, Server, AlertTriangle, Container, Cog, Gauge, Layers, Trash2 } from 'lucide-react';
+import { useFleet, agoraServidor, ambienteDe, definirAmbiente, removerLocal } from '../store.js';
 import { useT } from '../i18n.js';
 import { usePrefs } from '../prefs.js';
-import { useSeries, useStatus, useTick } from '../hooks.js';
+import { ir, useSeries, useStatus, useTick } from '../hooks.js';
 import { PageHeader, Panel, Stat, Empty, StatusDot, Badge, CopyButton, Meter, Segmented, Skeleton, cx } from '../components/ui.jsx';
 import { MetricArea } from '../components/charts.jsx';
 import { IncidentBadges } from '../components/servers.jsx';
@@ -70,6 +70,39 @@ function Ambiente({ id }) {
   );
 }
 
+function Excluir({ id, nome }) {
+  const t = useT();
+  const dlg = useRef(null);
+  const [enviando, setEnviando] = useState(false);
+  const [msg, setMsg] = useState('');
+  async function excluir() {
+    setEnviando(true); setMsg('');
+    try {
+      const r = await fetch('/api/admin/agentes/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json().catch(() => ({}));
+      // nao_encontrado: ja foi excluido em outra aba
+      if (r.ok || d.erro === 'nao_encontrado') { definirAmbiente(id, ''); removerLocal(id); ir('/servers'); return; }
+      setMsg(d.erro === 'admin_desativado' ? t('adminNeeded') : d.mensagem || t('delFail'));
+    } catch { setMsg(t('unreachable')); }
+    setEnviando(false);
+  }
+  return (
+    <>
+      <button type="button" className="btn btn-sm btn-danger" onClick={() => { setMsg(''); dlg.current.showModal(); }}><Trash2 size={14} />{t('del')}</button>
+      <dialog ref={dlg} className="confirm" aria-labelledby="del-titulo">
+        <h3 id="del-titulo">{t('delTitle')} {nome}?</h3>
+        <p>{t('delHint')}</p>
+        <p className="dim">{t('delAgent')}</p>
+        {msg && <p className="txt-crit" role="alert">{msg}</p>}
+        <div className="confirm-foot">
+          <button type="button" className="btn" autoFocus disabled={enviando} onClick={() => dlg.current.close()}>{t('cancel')}</button>
+          <button type="button" className="btn btn-danger" disabled={enviando} onClick={excluir}>{enviando ? t('deleting') : t('del')}</button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export default function ServerDetail({ id }) {
   const t = useT();
   const { lang, periodo } = usePrefs();
@@ -96,6 +129,7 @@ export default function ServerDetail({ id }) {
         </span>}>
         <Ambiente id={id} />
         <PeriodSelect />
+        <Excluir id={id} nome={d.nome} />
       </PageHeader>
       <IncidentBadges pc={d} /></section>
 

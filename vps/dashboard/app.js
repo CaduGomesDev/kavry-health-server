@@ -293,6 +293,12 @@ function criarApp({ servico, incidentes, telegram, config, publicDir, log = cons
     res.json({ ok: true });
   }));
 
+  admin.delete('/agentes/:id', rota((req, res) => {
+    servico.excluir(req.params.id);
+    log.log(`Servidor excluido: ${req.params.id}`);
+    res.json({ ok: true });
+  }));
+
   admin.post('/agentes/:id/rotacionar', rota((req, res) => {
     res.json({ token: servico.rotacionarAdmin(req.params.id) });
   }));

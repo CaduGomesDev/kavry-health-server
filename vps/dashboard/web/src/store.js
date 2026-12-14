@@ -40,6 +40,8 @@ function aplicarSnapshot(d) {
   emitir();
 }
 
+export function removerLocal(id) { st.pcs.delete(id); emitir(); }
+
 let pollTimer = null;
 async function poll() {
   try {
@@ -57,7 +59,7 @@ function iniciarSSE() {
   const fonte = new EventSource('/api/stream');
   fonte.addEventListener('snapshot', (e) => aplicarSnapshot(JSON.parse(e.data)));
   fonte.addEventListener('agente', (e) => { receber(JSON.parse(e.data)); st = { ...st, atualizado: Date.now() }; emitir(); });
-  fonte.addEventListener('removido', (e) => { st.pcs.delete(JSON.parse(e.data).id); emitir(); });
+  fonte.addEventListener('removido', (e) => removerLocal(JSON.parse(e.data).id));
   fonte.onopen = () => { st = { ...st, modo: 'live' }; pararPolling(); emitir(true); };
   fonte.onerror = () => {
     st = { ...st, modo: 'polling' }; emitir(true); iniciarPolling();
