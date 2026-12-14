@@ -48,6 +48,7 @@ function criarServico({ db, alertas, incidentes, agora = Date.now, config = {}, 
     updToken: db.prepare('UPDATE agentes SET token_hash=?, token_ant_hash=?, token_ant_expira=? WHERE id=?'),
     revoga: db.prepare('UPDATE agentes SET revogado_em=? WHERE id=? AND revogado_em IS NULL'),
     limites: db.prepare('UPDATE agentes SET limites=? WHERE id=?'),
+    exclui: ['DELETE FROM metricas WHERE agente_id = ?', 'DELETE FROM incidentes WHERE agente_id = ?', 'DELETE FROM provisionamentos WHERE agente_id = ?', 'DELETE FROM agentes WHERE id = ?'].map((q) => db.prepare(q)),
     estado: db.prepare('UPDATE agentes SET nome=?, host=?, ip=?, so=?, versao=?, ultimo_sinal=?, ultimo_ts=?, estado=? WHERE id=?'),
     todos: db.prepare('SELECT * FROM agentes'),
     insProv: db.prepare('INSERT INTO provisionamentos (id, token_hash, nome, criado_em, expira_em) VALUES (?,?,?,?,?)'),
@@ -259,6 +260,23 @@ function criarServico({ db, alertas, incidentes, agora = Date.now, config = {}, 
     aoMudar({ removido: id });
   }
 
+  // Apaga o servidor e todo o historico dele. Vale tambem para os ja revogados.
+  function excluir(id) {
+    const a = mem.get(id);
+    if (!a) throw new ErroApi(404, 'nao_encontrado', 'Servidor nao encontrado');
+    transacao(db, () => { for (const q of sql.exclui) q.run(id); });
+    mem.delete(id);
+    sujos.delete(id);
+    for (let i = fila.length - 1; i >= 0; i--) if (fila[i][0] === id) fila.splice(i, 1);
+    a.revogadoEm = a.revogadoEm || agora(); // barra um envio que ja tinha passado pela autenticacao
+    alertas.esquecer(a);
+    aoMudar({ removido: id });
+  }
+
+  function exigirAtivo(a) {
+    if (a.revogadoEm) throw new ErroApi(401, 'token_revogado', 'Este agente foi revogado');
+  }
+
   function definirLimites(id, novos) {
     const a = mem.get(id);
     if (!a || a.revogadoEm) throw new ErroApi(404, 'nao_encontrado', 'Servidor nao encontrado');
@@ -292,6 +310,7 @@ function criarServico({ db, alertas, incidentes, agora = Date.now, config = {}, 
   }
 
   function heartbeat(a, v) {
+    exigirAtivo(a);
     const t = agora();
     const { skew } = relogio(v, t);
     aplicarInfo(a, v);
@@ -302,6 +321,7 @@ function criarServico({ db, alertas, incidentes, agora = Date.now, config = {}, 
   }
 
   function receberMetricas(a, v) {
+    exigirAtivo(a);
     const t = agora();
     const { skew } = relogio(v, t);
     a.relogioMs = skew;
@@ -453,7 +473,7 @@ function criarServico({ db, alertas, incidentes, agora = Date.now, config = {}, 
 
   return {
     ErroApi, carregar,
-    provisionar, registrar, autenticar, rotacionar, rotacionarAdmin, revogar, definirLimites,
+    provisionar, registrar, autenticar, rotacionar, rotacionarAdmin, revogar, excluir, definirLimites,
     heartbeat, receberMetricas,
     avaliarTodos, flush, podar,
     historico, listarVisoes, listarAdmin,

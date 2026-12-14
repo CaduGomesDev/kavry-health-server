@@ -129,6 +129,7 @@ O agente vira um serviço, inicia no boot e reinicia após falhas. Em segundos o
 | `provisionar [--nome N] [--horas 24]` | Gera token de instalação |
 | `listar` | Lista servidores |
 | `revogar <id>` / `rotacionar <id>` | Revoga ou troca o token do servidor |
+| `excluir <id>` | Apaga o servidor e todo o histórico dele (também pelo botão **Excluir servidor** na página do servidor) |
 | `limites <id> cpu=85 ram=90 disco=95` | Limites por servidor (`off` desliga) |
 | `incidentes` | Últimos incidentes |
 

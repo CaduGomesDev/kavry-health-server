@@ -650,3 +650,12 @@ svg.lucide { transition: transform .3s ease, color .25s ease; }
 [data-theme='terminal'] body { background-attachment: scroll; }
 [data-theme='terminal'] body::before { top: 0; animation: crt-scan-t 11s linear infinite; will-change: transform; }
 @keyframes crt-scan-t { from { transform: translateY(-16vh); } to { transform: translateY(100vh); } }
+
+/* ---------- excluir servidor ---------- */
+.btn.btn-danger { color: var(--crit); border-color: color-mix(in srgb, var(--crit) 40%, transparent); }
+.btn.btn-danger:hover { background: color-mix(in srgb, var(--crit) 12%, transparent); }
+.confirm { margin: auto; width: min(440px, calc(100vw - 32px)); padding: 20px; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: var(--radius); }
+.confirm::backdrop { background: rgb(0 0 0 / .6); }
+.confirm h3 { margin: 0 0 12px; font-size: 18px; overflow-wrap: anywhere; }
+.confirm p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.confirm-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }

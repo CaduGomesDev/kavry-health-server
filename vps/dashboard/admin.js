@@ -11,6 +11,7 @@ const AJUDA = `Uso: node admin.js <comando> [opcoes]
   provisionar [--nome "Nome"] [--horas 24]   gera token de instalacao (uso unico) e os comandos prontos
   listar                                     lista servidores cadastrados
   revogar <id>                               revoga o servidor (o token para de funcionar)
+  excluir <id>                               apaga o servidor e todo o historico dele (sem volta)
   rotacionar <id>                            gera novo token (o antigo para na hora); atualize o agente
   limites <id> [cpu=90] [ram=90] [disco=90] [amostras=3] [offline_seg=40]
                                              ajusta limites do servidor (cpu=off desliga o alerta)
@@ -62,6 +63,11 @@ async function main() {
       if (!args[0]) throw new Error('Informe o id.');
       await chamar('POST', `/api/admin/agentes/${args[0]}/revogar`, {});
       console.log('Servidor revogado.');
+      break;
+    case 'excluir':
+      if (!args[0]) throw new Error('Informe o id.');
+      await chamar('DELETE', `/api/admin/agentes/${args[0]}`, {});
+      console.log('Servidor excluido.');
       break;
     case 'rotacionar': {
       if (!args[0]) throw new Error('Informe o id.');
